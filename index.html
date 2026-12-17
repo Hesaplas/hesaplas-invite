@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Hesaplaş · Oyun daveti</title>
+<title>Hesaplaş (SumCross) · Denklemli kelime oyunu</title>
+<meta name="description" content="Hesaplaş (SumCross): harf yerine sayı ve işaret taşlarıyla oynanan, arkadaşlarınla sırayla oynadığın denklemli kelime oyunu.">
 <meta property="og:title" content="Hesaplaş · Seni bir maça çağırıyorlar">
 <meta property="og:description" content="Denklemli kelime oyunu. Davet koduyla katıl, sırayla oyna.">
 <style>
@@ -26,19 +26,22 @@
   .alt { background: #ffffff1a; color: #fff; }
   .small { font-size: 14px; color: #ffffff99; margin-top: 18px; }
   .hidden { display: none; }
+  .foot { margin-top: 20px; font-size: 14px; }
+  .foot a { color: #ffd23f; }
 </style>
 </head>
 <body>
 <main class="card">
   <div class="name" aria-label="Hesaplaş" id="name"></div>
-  <h1 id="title">Seni bir maça çağırıyorlar</h1>
-  <p id="body">Hesaplaş'ta bu kodla arkadaşının oyununa katıl.</p>
+  <h1 id="title">Hesaplaş: denklemli kelime oyunu</h1>
+  <p id="body">Hesaplaş (SumCross), sayı ve işaret taşlarıyla tahtaya denklem kurduğun bir mobil oyun. Arkadaşlarınla ya da denk rakiplerle sırayla oyna, günün bulmacasını çöz, her ay yeni sezonda yüksel.</p>
   <div class="code" id="code" aria-live="polite"></div>
   <a class="btn main" id="open" href="#">Oyuna katıl</a>
   <a class="btn alt" id="play" href="#">Google Play'den indir</a>
   <a class="btn alt hidden" id="appstore" href="#">App Store'dan indir</a>
   <button class="btn alt" id="copy" type="button">Kodu kopyala</button>
-  <p class="small" id="how">Uygulama yoksa önce indir, açınca ana sayfadaki kutuya bu kodu yaz.</p>
+  <p class="small" id="how"></p>
+  <p class="foot"><a id="privacy" href="gizlilik.html">Gizlilik Politikası / Privacy Policy</a> · <a href="mailto:mathostudionet@gmail.com">mathostudionet@gmail.com</a></p>
 </main>
 <script>
 (function () {
@@ -56,12 +59,16 @@
 
   var text = en ? {
     title: 'You are invited to a game', body: 'Join your friend\u2019s SumCross game with this code.',
-    noCode: 'This link has no invite code. Get the app and ask your friend for the code.',
+    homeTitle: 'SumCross: the equation word game',
+    home: 'SumCross is a mobile game where you build equations on the board with number and sign tiles. Play turn by turn with friends or evenly matched opponents, solve the daily puzzle and climb a new season every month.',
+    privacy: 'Privacy Policy',
     open: 'Join the game', play: 'Get it on Google Play', appstore: 'Download on the App Store', copy: 'Copy the code', copied: 'Copied!',
     how: 'No app yet? Get it first, then type this code in the box on its home screen.', name: 'SUMCROSS'
   } : {
     title: 'Seni bir maça çağırıyorlar', body: 'Hesaplaş\u2019ta bu kodla arkadaşının oyununa katıl.',
-    noCode: 'Bu bağlantıda davet kodu yok. Uygulamayı indir, kodu arkadaşından iste.',
+    homeTitle: 'Hesaplaş: denklemli kelime oyunu',
+    home: 'Hesaplaş (SumCross), sayı ve işaret taşlarıyla tahtaya denklem kurduğun bir mobil oyun. Arkadaşlarınla ya da denk rakiplerle sırayla oyna, günün bulmacasını çöz, her ay yeni sezonda yüksel.',
+    privacy: 'Gizlilik Politikası',
     open: 'Oyuna katıl', play: 'Google Play\u2019den indir', appstore: 'App Store\u2019dan indir', copy: 'Kodu kopyala', copied: 'Kopyalandı!',
     how: 'Uygulama yoksa önce indir, açınca ana sayfadaki kutuya bu kodu yaz.', name: 'HESAPLAŞ'
   };
@@ -74,10 +81,13 @@
     }
   }
   tiles(document.getElementById('name'), text.name);
-  document.title = (en ? 'SumCross' : 'Hesaplaş') + ' · ' + text.title;
-  document.getElementById('title').textContent = text.title;
-  document.getElementById('body').textContent = valid ? text.body : text.noCode;
-  document.getElementById('how').textContent = text.how;
+  document.getElementById('privacy').textContent = text.privacy;
+  document.getElementById('privacy').href = 'gizlilik.html' + (en ? '#en' : '#tr');
+  var heading = valid ? text.title : text.homeTitle;
+  document.title = valid ? (en ? 'SumCross' : 'Hesaplaş') + ' · ' + heading : heading;
+  document.getElementById('title').textContent = heading;
+  document.getElementById('body').textContent = valid ? text.body : text.home;
+  if (valid) document.getElementById('how').textContent = text.how;
 
   // the store hands "invite=CODE" to the app after install (Play Install Referrer)
   var playUrl = 'https://play.google.com/store/apps/details?id=' + PACKAGE +

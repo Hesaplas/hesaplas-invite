@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hesaplaş · Oyun daveti</title>
+<meta property="og:title" content="Hesaplaş · Seni bir maça çağırıyorlar">
+<meta property="og:description" content="Denklemli kelime oyunu. Davet koduyla katıl, sırayla oyna.">
+<style>
+  :root { --cover: #2b1d6b; --deep: #1f1452; --tile: #ffd23f; --ink: #1d1640; --green: #3ddba8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: var(--cover); color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 20px; }
+  .card { width: 100%; max-width: 420px; background: var(--deep); border-radius: 24px; padding: 26px 22px; text-align: center; }
+  .name { display: flex; gap: 4px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+  .t { width: 30px; height: 34px; border-radius: 7px; background: var(--tile); color: var(--ink); font-weight: 800;
+       display: inline-flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 3px 0 #c9a21f; }
+  .code .t { width: 40px; height: 46px; font-size: 24px; }
+  h1 { font-size: 24px; margin: 6px 0 8px; }
+  p { color: #ffffffcc; font-size: 16px; line-height: 1.45; margin: 0 0 16px; }
+  .code { display: flex; gap: 6px; justify-content: center; margin: 4px 0 18px; }
+  .btn { display: block; width: 100%; padding: 15px; border-radius: 16px; border: 0; font-size: 17px; font-weight: 800;
+         text-decoration: none; margin-top: 10px; cursor: pointer; }
+  .main { background: var(--green); color: var(--ink); }
+  .alt { background: #ffffff1a; color: #fff; }
+  .small { font-size: 14px; color: #ffffff99; margin-top: 18px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="name" aria-label="Hesaplaş" id="name"></div>
+  <h1 id="title">Seni bir maça çağırıyorlar</h1>
+  <p id="body">Hesaplaş'ta bu kodla arkadaşının oyununa katıl.</p>
+  <div class="code" id="code" aria-live="polite"></div>
+  <a class="btn main" id="open" href="#">Oyuna katıl</a>
+  <a class="btn alt" id="play" href="#">Google Play'den indir</a>
+  <a class="btn alt hidden" id="appstore" href="#">App Store'dan indir</a>
+  <button class="btn alt" id="copy" type="button">Kodu kopyala</button>
+  <p class="small" id="how">Uygulama yoksa önce indir, açınca ana sayfadaki kutuya bu kodu yaz.</p>
+</main>
+<script>
+(function () {
+  // Settings: the Android package, and the App Store link once the iOS app is out.
+  var PACKAGE = 'app.sumcross';
+  var APP_STORE = '';
+
+  var en = !/^tr/i.test(navigator.language || '');
+  var params = new URLSearchParams(location.search);
+  var code = (params.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  var valid = code.length === 6;
+  var ua = navigator.userAgent || '';
+  var android = /Android/i.test(ua);
+  var ios = /iPhone|iPad|iPod/i.test(ua);
+
+  var text = en ? {
+    title: 'You are invited to a game', body: 'Join your friend\u2019s SumCross game with this code.',
+    noCode: 'This link has no invite code. Get the app and ask your friend for the code.',
+    open: 'Join the game', play: 'Get it on Google Play', appstore: 'Download on the App Store', copy: 'Copy the code', copied: 'Copied!',
+    how: 'No app yet? Get it first, then type this code in the box on its home screen.', name: 'SUMCROSS'
+  } : {
+    title: 'Seni bir maça çağırıyorlar', body: 'Hesaplaş\u2019ta bu kodla arkadaşının oyununa katıl.',
+    noCode: 'Bu bağlantıda davet kodu yok. Uygulamayı indir, kodu arkadaşından iste.',
+    open: 'Oyuna katıl', play: 'Google Play\u2019den indir', appstore: 'App Store\u2019dan indir', copy: 'Kodu kopyala', copied: 'Kopyalandı!',
+    how: 'Uygulama yoksa önce indir, açınca ana sayfadaki kutuya bu kodu yaz.', name: 'HESAPLAŞ'
+  };
+  if (en) document.documentElement.lang = 'en';
+
+  function tiles(el, word) {
+    el.textContent = '';
+    for (var i = 0; i < word.length; i++) {
+      var s = document.createElement('span'); s.className = 't'; s.textContent = word[i]; el.appendChild(s);
+    }
+  }
+  tiles(document.getElementById('name'), text.name);
+  document.title = (en ? 'SumCross' : 'Hesaplaş') + ' · ' + text.title;
+  document.getElementById('title').textContent = text.title;
+  document.getElementById('body').textContent = valid ? text.body : text.noCode;
+  document.getElementById('how').textContent = text.how;
+
+  // the store hands "invite=CODE" to the app after install (Play Install Referrer)
+  var playUrl = 'https://play.google.com/store/apps/details?id=' + PACKAGE +
+    (valid ? '&referrer=' + encodeURIComponent('invite=' + code) : '');
+  var play = document.getElementById('play');
+  play.textContent = text.play; play.href = playUrl;
+  if (ios) play.classList.add('hidden');
+  if (APP_STORE) {
+    var as = document.getElementById('appstore');
+    as.textContent = text.appstore; as.href = APP_STORE; as.classList.remove('hidden');
+  }
+
+  var open = document.getElementById('open');
+  var copy = document.getElementById('copy');
+  if (!valid) { open.classList.add('hidden'); copy.classList.add('hidden'); return; }
+  tiles(document.getElementById('code'), code);
+  open.textContent = text.open;
+  // Android: opens the app when installed, else the store page. Elsewhere: the app's own link.
+  open.href = android
+    ? 'intent://join/' + code + '#Intent;scheme=sumcross;package=' + PACKAGE +
+      ';S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end'
+    : 'sumcross://join/' + code;
+
+  copy.textContent = text.copy;
+  copy.addEventListener('click', function () {
+    var done = function () { copy.textContent = text.copied; setTimeout(function () { copy.textContent = text.copy; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () {});
+  });
+})();
+</script>
+</body>
+</html>
